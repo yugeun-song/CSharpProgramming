@@ -1,0 +1,17 @@
+<Project>
+
+  <PropertyGroup>
+    <AsmRuntimeIdentifiers Condition="'$(AsmRuntimeIdentifiers)' == ''">win-x64;win-arm64;linux-x64;linux-arm64</AsmRuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- The Asm target publishes ReadyToRun code for every runtime identifier in
+       AsmRuntimeIdentifiers. Restore must see the same settings to download the
+       runtime packs and the crossgen2 compiler. -->
+  <PropertyGroup Condition="'$(JitDisasm)' != ''">
+    <RuntimeIdentifiers>$(AsmRuntimeIdentifiers)</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SelfContained>false</SelfContained>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+</Project>

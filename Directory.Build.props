@@ -1,0 +1,22 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Windows and WSL can build the same working tree. Each host OS gets its
+       own artifacts directory so that their restore and build outputs stay apart. -->
+  <PropertyGroup>
+    <HostOS Condition="$([MSBuild]::IsOSPlatform('Windows'))">windows</HostOS>
+    <HostOS Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux</HostOS>
+    <HostOS Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx</HostOS>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts/$(HostOS)</ArtifactsPath>
+  </PropertyGroup>
+
+  <Import Project="eng/Disassembly.props" />
+
+</Project>

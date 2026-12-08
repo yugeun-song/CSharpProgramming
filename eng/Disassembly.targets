@@ -1,0 +1,45 @@
+<Project>
+
+  <PropertyGroup>
+    <DisassemblyPath>$(ArtifactsPath)/disasm/$(MSBuildProjectName)/</DisassemblyPath>
+    <_DotNetHost>$(DOTNET_HOST_PATH)</_DotNetHost>
+    <_DotNetHost Condition="'$(_DotNetHost)' == ''">dotnet</_DotNetHost>
+    <ILSpyCmdVersion Condition="'$(ILSpyCmdVersion)' == ''">11.2.0.10050</ILSpyCmdVersion>
+    <_ILSpyCommand>&quot;$(_DotNetHost)&quot; tool exec --yes ilspycmd@$(ILSpyCmdVersion) -- --disable-updatecheck</_ILSpyCommand>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(JitDisasm)' != '' and '$(RuntimeIdentifier)' != ''">
+    <PublishReadyToRunCrossgen2ExtraArgs>$(PublishReadyToRunCrossgen2ExtraArgs);--codegenopt:JitDisasm=$(JitDisasm);--codegenopt:JitStdOutFile=$(DisassemblyPath)$(RuntimeIdentifier).asm;--parallelism:1</PublishReadyToRunCrossgen2ExtraArgs>
+  </PropertyGroup>
+
+  <Target Name="Il" DependsOnTargets="Build">
+    <PropertyGroup>
+      <_IlOutputPath>$(DisassemblyPath)$(Configuration.ToLowerInvariant())/</_IlOutputPath>
+    </PropertyGroup>
+    <MakeDir Directories="$(_IlOutputPath)" />
+    <Exec Command="$(_ILSpyCommand) --ilcode -o &quot;$(_IlOutputPath).&quot; &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <Exec Command="$(_ILSpyCommand) --languageversion CSharp1 -o &quot;$(_IlOutputPath).&quot; &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -&gt; $(_IlOutputPath)" />
+  </Target>
+
+  <Target Name="Asm">
+    <Error Condition="'$(JitDisasm)' == ''" Text="Name the methods to disassemble with JitDisasm, for example: -p:JitDisasm=Max" />
+    <ItemGroup>
+      <_AsmRuntimeIdentifier Include="$(AsmRuntimeIdentifiers)" />
+      <_AsmProject Include="$(MSBuildProjectFullPath)">
+        <AdditionalProperties>Configuration=Release;RuntimeIdentifier=%(_AsmRuntimeIdentifier.Identity)</AdditionalProperties>
+      </_AsmProject>
+    </ItemGroup>
+    <MakeDir Directories="$(DisassemblyPath)" />
+    <Delete Files="@(_AsmRuntimeIdentifier->'$(DisassemblyPath)%(Identity).asm')" />
+    <MSBuild Projects="@(_AsmProject)" Targets="Publish" BuildInParallel="true" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -&gt; $(DisassemblyPath)%(_AsmRuntimeIdentifier.Identity).asm" />
+  </Target>
+
+  <!-- ReadyToRun compilation is incremental and skips an unchanged assembly.
+       Touching the assembly makes crossgen2 run again for a new JitDisasm value. -->
+  <Target Name="_TouchAssemblyForAsm" BeforeTargets="PrepareForPublish" Condition="'$(JitDisasm)' != '' and '$(RuntimeIdentifier)' != ''">
+    <Touch Files="@(IntermediateAssembly)" />
+  </Target>
+
+</Project>

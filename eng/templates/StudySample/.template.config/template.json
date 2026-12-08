@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "CSharpProgramming",
+  "classifications": [ "Console", "Study" ],
+  "identity": "CSharpProgramming.StudySample",
+  "name": "Study sample (CSharpProgramming)",
+  "description": "A console sample project that follows the CSharpProgramming repository conventions.",
+  "shortName": "study-sample",
+  "sourceName": "StudySample",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  }
+}

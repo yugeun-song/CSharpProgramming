@@ -1,0 +1,9 @@
+<Project>
+
+  <Target Name="ValidateHostOS" BeforeTargets="Restore;Build" Condition="'$(HostOS)' == ''">
+    <Error Text="Unsupported build host. Directory.Build.props defines HostOS for Windows, Linux and macOS only." />
+  </Target>
+
+  <Import Project="eng/Disassembly.targets" />
+
+</Project>
