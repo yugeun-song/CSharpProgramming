@@ -12,7 +12,7 @@ Visual Studio keeps these settings per user, so set them once:
 
 ## Work
 
-- Add a sample: right-click the topic's solution folder > Add > New Project > **Study sample (CSharpProgramming)**. Set the location to `src\<Topic>\` and the name to `<Topic>.<Sample>`. Run `dotnet new install eng/templates/StudySample` once so that the template appears.
+- Add a sample: right-click the topic's solution folder > Add > New Project > **Sample (CSharpProgramming)**. Set the location to `src\<Topic>\` and the name to `<Topic>.<Sample>`. Run `dotnet new install eng/templates/Sample` once so that the template appears.
 - Run on Linux: select the **WSL** launch profile. See [Windows and Linux](../cross-platform.md).
 - Machine code: Debug > Windows > Disassembly while the debugger is stopped.
 - Profile: Debug > Performance Profiler.
