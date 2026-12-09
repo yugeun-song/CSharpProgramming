@@ -1,0 +1,5 @@
+{
+  "debugging.general.justMyCode": false,
+  "debugging.general.disableJITOptimization": false,
+  "debugging.general.enableAutomaticDeoptimization": false
+}

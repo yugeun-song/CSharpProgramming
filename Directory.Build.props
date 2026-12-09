@@ -17,6 +17,27 @@
     <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts/$(HostOS)</ArtifactsPath>
   </PropertyGroup>
 
+  <!-- dotnet run on a single .cs file builds a project named after the file.
+       Files with the same name in different directories would share one output
+       directory, so each file gets a directory from its path in the repository. -->
+  <PropertyGroup Condition="'$(FileBasedProgram)' == 'true'">
+    <ArtifactsPath>$(ArtifactsPath)/files/$([MSBuild]::MakeRelative($(MSBuildThisFileDirectory), $(MSBuildProjectDirectory)))</ArtifactsPath>
+    <IncludeProjectNameInArtifactsPaths>true</IncludeProjectNameInArtifactsPaths>
+    <!-- Some SDK versions put publish and pack output next to the source file.
+         Empty values let the SDK place them under ArtifactsPath instead. -->
+    <PublishDir></PublishDir>
+    <PackageOutputPath></PackageOutputPath>
+  </PropertyGroup>
+
+  <!-- The runtime first compiles each method to unoptimized Tier0 code and
+       optimizes only methods that run often, so a method that runs once never
+       shows its optimized machine code. Release builds therefore start with
+       fully optimized code. A sample that studies tiered compilation sets
+       TieredCompilation in its project file. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
   <Import Project="eng/Disassembly.props" />
 
 </Project>

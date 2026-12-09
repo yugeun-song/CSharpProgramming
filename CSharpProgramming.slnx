@@ -14,8 +14,5 @@
     <File Path="eng/Disassembly.props" />
     <File Path="eng/Disassembly.targets" />
   </Folder>
-  <Folder Name="/src/" />
-  <Folder Name="/src/Fundamentals/">
-    <Project Path="src/Fundamentals/Fundamentals.HelloWorld/Fundamentals.HelloWorld.csproj" Id="33ca5298-cd96-4f5b-9faf-68e149d27018" />
-  </Folder>
+  <Project Path="src/Samples.csproj" />
 </Solution>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Every .cs file under this folder is a sample with its own Main method.
+       StartupObject picks the one that Visual Studio and dotnet run start. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Samples.Strings.StringBuilding</StartupObject>
+  </PropertyGroup>
+
+</Project>

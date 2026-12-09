@@ -2,11 +2,18 @@
 
   <PropertyGroup>
     <DisassemblyPath>$(ArtifactsPath)/disasm/$(MSBuildProjectName)/</DisassemblyPath>
-    <_DotNetHost>$(DOTNET_HOST_PATH)</_DotNetHost>
-    <_DotNetHost Condition="'$(_DotNetHost)' == ''">dotnet</_DotNetHost>
-    <ILSpyCmdVersion Condition="'$(ILSpyCmdVersion)' == ''">11.2.0.10050</ILSpyCmdVersion>
-    <_ILSpyCommand>&quot;$(_DotNetHost)&quot; tool exec --yes ilspycmd@$(ILSpyCmdVersion) -- --disable-updatecheck</_ILSpyCommand>
   </PropertyGroup>
+
+  <!-- The Il target runs ildasm from Microsoft's package for the host system.
+       Restore downloads the version that matches the SDK's runtime. -->
+  <PropertyGroup>
+    <IlDasmPackageId>runtime.$(NETCoreSdkPortableRuntimeIdentifier).Microsoft.NETCore.ILDAsm</IlDasmPackageId>
+    <IlDasmVersion Condition="'$(IlDasmVersion)' == ''">$(BundledNETCoreAppPackageVersion)</IlDasmVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="$(IlDasmPackageId)" Version="[$(IlDasmVersion)]" />
+  </ItemGroup>
 
   <PropertyGroup Condition="'$(JitDisasm)' != '' and '$(RuntimeIdentifier)' != ''">
     <PublishReadyToRunCrossgen2ExtraArgs>$(PublishReadyToRunCrossgen2ExtraArgs);--codegenopt:JitDisasm=$(JitDisasm);--codegenopt:JitStdOutFile=$(DisassemblyPath)$(RuntimeIdentifier).asm;--parallelism:1</PublishReadyToRunCrossgen2ExtraArgs>
@@ -15,11 +22,14 @@
   <Target Name="Il" DependsOnTargets="Build">
     <PropertyGroup>
       <_IlOutputPath>$(DisassemblyPath)$(Configuration.ToLowerInvariant())/</_IlOutputPath>
+      <_IlDasmFileName>ildasm</_IlDasmFileName>
+      <_IlDasmFileName Condition="$([MSBuild]::IsOSPlatform('Windows'))">ildasm.exe</_IlDasmFileName>
+      <_IlDasmPath>$(NuGetPackageRoot)$(IlDasmPackageId.ToLowerInvariant())/$(IlDasmVersion)/runtimes/$(NETCoreSdkPortableRuntimeIdentifier)/native/$(_IlDasmFileName)</_IlDasmPath>
     </PropertyGroup>
+    <Error Condition="!Exists('$(_IlDasmPath)')" Text="ildasm is missing at $(_IlDasmPath). Restore the project to download $(IlDasmPackageId) $(IlDasmVersion)." />
     <MakeDir Directories="$(_IlOutputPath)" />
-    <Exec Command="$(_ILSpyCommand) --ilcode -o &quot;$(_IlOutputPath).&quot; &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
-    <Exec Command="$(_ILSpyCommand) --languageversion CSharp1 -o &quot;$(_IlOutputPath).&quot; &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
-    <Message Importance="high" Text="$(MSBuildProjectName) -&gt; $(_IlOutputPath)" />
+    <Exec Command="&quot;$(_IlDasmPath)&quot; -out=&quot;$(_IlOutputPath)$(TargetName).il&quot; &quot;$(TargetPath)&quot;" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -&gt; $(_IlOutputPath)$(TargetName).il" />
   </Target>
 
   <Target Name="Asm">

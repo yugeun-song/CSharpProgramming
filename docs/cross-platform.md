@@ -8,9 +8,8 @@ Build output goes to `artifacts/windows/` or `artifacts/linux/`. Visual Studio o
 
 ## Run and debug on Linux from Windows
 
-- Visual Studio: select the **WSL** launch profile in the debug target list. Visual Studio adds the profile to `Properties/launchSettings.json`, builds on Windows and runs the build output with `dotnet` in the default WSL distribution, which needs the .NET 10 runtime. `.vsconfig` asks for the ".NET Debugging with WSL" component that this needs.
+- Visual Studio: select the **WSL** launch profile in the debug target list. `src/Properties/launchSettings.json` holds the profile. Visual Studio builds on Windows and runs the build output with `dotnet` in the default WSL distribution, which needs the .NET 10 runtime. `.vsconfig` asks for the ".NET Debugging with WSL" component that this needs.
 - To debug a process that already runs in WSL, start it with `dotnet run` and choose Debug > Attach to Process with the connection type **Windows Subsystem for Linux (WSL)**. Use this for samples that read from standard input.
-- On Linux itself, Rider and Neovim (netcoredbg) debug natively.
 
 ## Profiling
 
@@ -18,15 +17,11 @@ Build output goes to `artifacts/windows/` or `artifacts/linux/`. Visual Studio o
 |---|---|---|
 | Visual Studio: Debug > Performance Profiler | yes | opens traces collected on Linux |
 | `dotnet-trace`, `dotnet-counters`, `dotnet-gcdump`, `dotnet-dump` | yes | yes |
-| `perf` with `DOTNET_PerfMapEnabled=1` | no | yes |
-
-Rider bundles dotTrace and dotMemory. JetBrains' documentation lists the Linux architectures that each supports.
 
 Run `dotnet tool restore` once to get the diagnostics tools that `dotnet-tools.json` pins. For example:
 
 ```sh
-dotnet trace collect -- dotnet artifacts/linux/bin/<Project>/release/<Project>.dll
-dotnet trace convert <file>.nettrace --format Speedscope
+dotnet trace collect -- dotnet artifacts/linux/bin/Samples/release/Samples.dll
 ```
 
-Visual Studio and PerfView on Windows open `.nettrace` and `.gcdump` files that you collect on Linux. A `.speedscope.json` file opens in any browser at [speedscope.app](https://www.speedscope.app).
+Visual Studio and PerfView on Windows open `.nettrace` and `.gcdump` files that you collect on Linux.

@@ -1,18 +1,18 @@
 # Neovim
 
-Neovim applies `.editorconfig` by itself. LazyVim's `lang.dotnet` extra (`:LazyExtras`) adds the C# language features: OmniSharp, netcoredbg and the csharpier formatter.
+Neovim applies `.editorconfig` by itself. For the C# language features, use Microsoft's Roslyn language server, the server of Visual Studio Code's C# extension (nvim-lspconfig's `roslyn_ls`). It opens `CSharpProgramming.slnx` and takes formatting and code style from `.editorconfig`, as Visual Studio and `dotnet format` do. Its restore and design-time builds write to `artifacts/linux/` in WSL, apart from Visual Studio's `artifacts/windows/`.
 
-lazy.nvim loads `.lazy.lua` from the repository after it asks you to trust the file. Start Neovim inside the repository so that it finds the file. `.lazy.lua` changes two things for this repository:
+lazy.nvim loads `.lazy.lua` from the repository after it asks you to trust the file. Start Neovim inside the repository so that it finds the file. `.lazy.lua` keeps C# formatting on the language server when a formatter such as csharpier is configured, so `.editorconfig` decides the result.
 
-- C# formatting goes through the language server instead of csharpier, so `.editorconfig` decides the result, as in Visual Studio and `dotnet format`.
-- The debug configuration **Build and launch the project of this file** builds the project that contains the current buffer and starts its output under netcoredbg.
+Microsoft's .NET debugger runs only inside Microsoft's IDEs. Debug a sample in Visual Studio, which can run it in WSL as [Windows and Linux](../cross-platform.md) describes.
 
-Commands from a buffer in a sample's directory, where `%:h` expands to that directory:
+Commands from a sample's buffer, where `%` expands to its file:
 
 ```vim
+:!dotnet run %
 :!dotnet format CSharpProgramming.slnx --verify-no-changes
-:!dotnet build %:h -t:Il
-:!dotnet build %:h -t:Asm -p:JitDisasm=Max
+:!dotnet build % -t:Il
+:!dotnet build % -t:Asm -p:JitDisasm=Max
 ```
 
 [IL and machine code](../disassembly.md) explains the `Il` and `Asm` targets.

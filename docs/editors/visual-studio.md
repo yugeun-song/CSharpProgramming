@@ -2,18 +2,21 @@
 
 Open `CSharpProgramming.slnx`. When a component that `.vsconfig` lists is missing, Visual Studio offers to install it.
 
-## Settings outside the repository
-
-Visual Studio keeps these settings per user, so set them once:
-
-- Right-click the solution > Configure Startup Projects > **Current selection**. F5 then starts the project of the active document, so every sample is its own entry point.
-- Tools > Options > Debugging > General: clear **Enable Just My Code** and **Suppress JIT optimization on module load**. The Disassembly window then shows the optimized code of a Release build.
-- Tools > Options > Text Editor > Code Cleanup: choose whether to run a cleanup profile on save.
+`settings.VisualStudio.json` sets debugger options for this solution and overrides the user's own settings. It clears **Enable Just My Code**, **Suppress JIT optimization on module load** and **Automatically deoptimize debugged functions**, so the Disassembly window shows the optimized code of a Release build.
 
 ## Work
 
-- Add a sample: right-click the topic's solution folder > Add > New Project > **Sample (CSharpProgramming)**. Set the location to `src\<Topic>\` and the name to `<Topic>.<Sample>`. Run `dotnet new install eng/templates/Sample` once so that the template appears.
-- Run on Linux: select the **WSL** launch profile. See [Windows and Linux](../cross-platform.md).
+- Choose the sample: right-click the **Samples** project > **Properties**.
+
+  ![The context menu of the Samples project in Solution Explorer, with Properties marked](media/visual-studio-project-properties-menu.png)
+
+  On Application > General, **Startup object** lists every class with a `Main` method. Visual Studio writes the choice to `src/Samples.csproj` and starts that class on F5.
+
+  ![The Application page of the Samples project's properties, with the Startup object list marked](media/visual-studio-startup-object.png)
+- Add a sample: add a class file under `src\<Topic>\`, as the [README](../../README.md#add-a-sample) describes.
+- Visual Studio cannot start a `.cs` file on its own. It opens such a file as a miscellaneous file, outside any project.
+- Run on Linux: select the **WSL** launch profile. See [Windows and Linux](../cross-platform.md). The Disassembly window does not work there; use `DOTNET_JitDisasm` from [IL and machine code](../disassembly.md).
 - Machine code: Debug > Windows > Disassembly while the debugger is stopped.
 - Profile: Debug > Performance Profiler.
+- Code cleanup on save is a per-user setting: Tools > Options > Text Editor > Code Cleanup.
 - Terminal commands, such as the `Il` and `Asm` targets in [IL and machine code](../disassembly.md), run in View > Terminal.

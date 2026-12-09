@@ -4,6 +4,13 @@
     <Error Text="Unsupported build host. Directory.Build.props defines HostOS for Windows, Linux and macOS only." />
   </Target>
 
+  <!-- The compiler reruns only when its inputs change, and the SDK does not
+       count StartupObject as one. A project with several Main methods would
+       keep the previous entry point after StartupObject changes. -->
+  <ItemGroup>
+    <CoreCompileCache Include="$(StartupObject)" />
+  </ItemGroup>
+
   <Import Project="eng/Disassembly.targets" />
 
 </Project>

@@ -6,12 +6,15 @@
 
   <!-- The Asm target publishes ReadyToRun code for every runtime identifier in
        AsmRuntimeIdentifiers. Restore must see the same settings to download the
-       runtime packs and the crossgen2 compiler. -->
+       runtime packs and the crossgen2 compiler. A single .cs file run with
+       dotnet run publishes with Native AOT by default, which replaces
+       ReadyToRun, so the target turns it off. -->
   <PropertyGroup Condition="'$(JitDisasm)' != ''">
     <RuntimeIdentifiers>$(AsmRuntimeIdentifiers)</RuntimeIdentifiers>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SelfContained>false</SelfContained>
     <UseAppHost>false</UseAppHost>
+    <PublishAot>false</PublishAot>
   </PropertyGroup>
 
 </Project>

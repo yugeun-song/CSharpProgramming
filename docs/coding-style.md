@@ -15,7 +15,7 @@ The C# sources follow Microsoft's [C# coding conventions](https://learn.microsof
 | thread-static field | `t_` + camelCase | `t_buffer` |
 | parameter, local variable | camelCase | `inputValue` |
 
-A project directory, its `.csproj` file and its root namespace share one PascalCase name, `<Topic>.<Sample>`. A source file is named after the type that it holds. Infrastructure directories (`src`, `eng`, `docs`, `artifacts`) are lowercase, as in dotnet/runtime.
+A sample file `src/<Topic>/<Sample>.cs` holds the static class `<Sample>` in the namespace `Samples.<Topic>`, so the namespace follows the directory. Topic names follow Microsoft's repositories: plural for a group of countable things, as `Strings` and `Expressions` (dotnet/docs `strings`, `expressions`; dotnet/runtime `Collections`), and singular for an area or an uncountable concept (dotnet/runtime `Text`, `Threading`). A sample's class, and so its file, is singular. A source file is named after the type that it holds. Infrastructure directories (`src`, `eng`, `docs`, `artifacts`) are lowercase, as in dotnet/runtime.
 
 ## Enforcement
 
@@ -31,4 +31,4 @@ The conventions page suggests the [dotnet/docs `.editorconfig`](https://github.c
 
 - `charset = utf-8` without a byte order mark, because Linux tools and script shebang lines do not expect one.
 - `end_of_line = lf` for every file except `.bat` and `.cmd`.
-- `var` follows the text of the conventions: use it when the type is apparent from the right side.
+- A local states its type by default, and the editor suggests the explicit type in place of `var`. The conventions use `var` when the type is apparent from the right side.
